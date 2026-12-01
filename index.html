@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Алгоритм поиска в глубину (DFS) на Python</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-light: #eff6ff;
+    --accent: #059669;
+    --accent-light: #ecfdf5;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warn: #b45309;
+    --warn-light: #fffbeb;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 4px 0 0; font-size: 0.92rem; opacity: 0.9; }
+
+  .container {
+    max-width: 1120px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(0,0,0,0.12);
+    padding: 1px 7px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 6px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: #1e3a8a;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .compare-box {
+    border-radius: 10px;
+    padding: 14px;
+    border-left: 5px solid var(--primary);
+    background: var(--primary-light);
+  }
+  .compare-box.dfs {
+    border-left-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  pre.code-block {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .code-line {
+    display: block;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .code-line.highlight {
+    background: #2563eb;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .sim-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  button.btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button.btn:hover { opacity: 0.92; }
+  button.btn.secondary { background: #475569; }
+  button.btn.success { background: var(--accent); }
+  button.btn.outline-warn {
+    background: var(--warn-light);
+    color: var(--warn);
+    border: 1.5px solid #f59e0b;
+  }
+  button.btn.outline-warn:hover {
+    background: #fef3c7;
+  }
+  button.btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+  .stack-box {
+    border: 2px dashed #64748b;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    background: #f1f5f9;
+  }
+  .stack-frame {
+    background: #1d4ed8;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: bold;
+    text-align: center;
+    animation: fadeIn 0.2s ease;
+  }
+  .stack-frame.top { background: #059669; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .status-banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    border-left: 4px solid var(--primary);
+    font-size: 0.94rem;
+    margin-top: 10px;
+  }
+
+  .trap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 820px) { .trap-grid { grid-template-columns: 1fr; } }
+  .trap-card {
+    background: var(--danger-light);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+  .trap-card strong { color: var(--danger); display: block; margin-bottom: 4px; }
+
+  svg.graph-svg {
+    width: 100%;
+    max-width: 380px;
+    height: 240px;
+    display: block;
+    margin: 0 auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .node-circle {
+    fill: #ffffff;
+    stroke: #1e293b;
+    stroke-width: 2.5;
+    transition: all 0.2s;
+  }
+  .node-circle.visited { fill: #bfdbfe; stroke: #1d4ed8; }
+  .node-circle.current { fill: #10b981; stroke: #065f46; stroke-width: 3.5; }
+  .node-circle.clickable { cursor: pointer; }
+  .node-circle.clickable:hover { stroke: #d97706; stroke-width: 3.5; }
+  .node-label {
+    font-family: sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    fill: #0f172a;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node-label.current-text { fill: #ffffff; }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: none;
+  }
+  .feedback.ok { display: block; background: var(--accent-light); color: #065f46; border: 1px solid #a7f3d0; }
+  .feedback.err { display: block; background: var(--danger-light); color: #991b1b; border: 1px solid #fecaca; }
+
+  .solution-box {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--warn-light);
+    border: 1.5px solid #fcd34d;
+    border-left: 5px solid #d97706;
+    border-radius: 8px;
+    font-size: 0.93rem;
+    color: #1e293b;
+  }
+  .solution-box.visible {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+  .solution-box h4 {
+    margin: 0 0 8px;
+    color: #92400e;
+    font-size: 1rem;
+  }
+  .solution-box ol, .solution-box ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+  .solution-box li {
+    margin-bottom: 4px;
+  }
+
+  .q-block {
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-option {
+    display: block;
+    padding: 6px 10px;
+    margin: 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .q-option:hover { background: #f1f5f9; }
+
+  .student-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .student-form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .code-select {
+    font-family: monospace;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #64748b;
+    background: #1e293b;
+    color: #38bdf8;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Интерактивный тренажёр: Поиск в глубину (DFS) и рекурсия в Python</h1>
+  <p>Информатика, 11 класс • Цель обучения 11.2.2.2</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. Иллюстрированная теория</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. Задания на понимание <span class="badge" id="practice-badge">0/3</span></button>
+    <button class="tab-btn" onclick="switchTab(2)">3. Первичный контроль</button>
+  </div>
+
+  <!-- ==================== ВКЛАДКА 1: ТЕОРИЯ ==================== -->
+  <div class="section active" id="tab-0">
+    <div class="card">
+      <h2>Суть алгоритма DFS (Depth-First Search)</h2>
+      <div class="grid-2">
+        <div class="compare-box">
+          <strong>BFS — Поиск в ширину (пройденная тема)</strong><br>
+          Расходится кругами по слоям от старта.<br>
+          Структура данных: <b>Очередь (FIFO)</b>.
+        </div>
+        <div class="compare-box dfs">
+          <strong>DFS — Поиск в глубину (новая тема)</strong><br>
+          Идёт по одной ветке до самого тупика, затем делает <b>откат (возврат)</b> к ближайшей развилке.<br>
+          Структура данных: <b>Стек вызовов рекурсивной функции (LIFO)</b>.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Интерактивная визуализация работы рекурсивного DFS</h2>
+      <p>Нажимайте <b>«Шаг вперёд»</b>, чтобы проследить, как функция погружается вглубь графа и как растёт стек рекурсивных вызовов.</p>
+
+      <div class="grid-2">
+        <div>
+          <svg class="graph-svg" id="theory-svg" viewBox="0 0 380 240">
+            <!-- Рёбра -->
+            <line x1="80" y1="50" x2="190" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="80" y1="50" x2="80" y2="180" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="190" y1="50" x2="310" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="190" y1="50" x2="190" y2="180" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="80" y1="180" x2="310" y2="180" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="190" y1="180" x2="310" y2="180" stroke="#94a3b8" stroke-width="2.5"/>
+
+            <!-- Вершины -->
+            <g id="t-node-A"><circle class="node-circle" cx="80" cy="50" r="20"/><text class="node-label" x="80" y="50">A</text></g>
+            <g id="t-node-B"><circle class="node-circle" cx="190" cy="50" r="20"/><text class="node-label" x="190" y="50">B</text></g>
+            <g id="t-node-D"><circle class="node-circle" cx="310" cy="50" r="20"/><text class="node-label" x="310" y="50">D</text></g>
+            <g id="t-node-C"><circle class="node-circle" cx="80" cy="180" r="20"/><text class="node-label" x="80" y="180">C</text></g>
+            <g id="t-node-E"><circle class="node-circle" cx="190" cy="180" r="20"/><text class="node-label" x="190" y="180">E</text></g>
+            <g id="t-node-F"><circle class="node-circle" cx="310" cy="180" r="20"/><text class="node-label" x="310" y="180">F</text></g>
+          </svg>
+
+          <div class="sim-controls">
+            <button class="btn secondary" id="btn-prev" onclick="stepSim(-1)" disabled>◀ Назад</button>
+            <button class="btn" id="btn-next" onclick="stepSim(1)">Шаг вперёд ▶</button>
+            <button class="btn secondary" onclick="resetSim()">Сброс ↺</button>
+          </div>
+
+          <div class="status-banner" id="sim-explanation">
+            Нажмите «Шаг вперёд», чтобы запустить <code>dfs(graph, 'A', visited)</code>.
+          </div>
+        </div>
+
+        <div>
+          <pre class="code-block" id="theory-code">
+<span class="code-line" id="cl-1">def dfs(graph, v, visited):</span>
+<span class="code-line" id="cl-2">    visited.add(v)        # 1. Отмечаем вершину</span>
+<span class="code-line" id="cl-3">    print(v, end=' ')     # 2. Выводим вершину</span>
+<span class="code-line" id="cl-4">    for u in graph[v]:    # 3. Перебираем соседей</span>
+<span class="code-line" id="cl-5">        if u not in visited:</span>
+<span class="code-line" id="cl-6">            dfs(graph, u, visited) # 4. Вглубь!</span>
+          </pre>
+
+          <div style="margin-top: 12px;">
+            <strong>Стек рекурсивных вызовов (глубина: <span id="stack-depth">0</span>):</strong>
+            <div class="stack-box" id="stack-container">
+              <div style="color:#64748b; text-align:center; margin:auto;">Стек пуст</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px; font-family: monospace; font-size: 0.95rem;">
+            <b>visited:</b> {<span id="sim-visited"></span>}<br>
+            <b>Вывод на экран:</b> <span id="sim-output" style="color:#059669; font-weight:bold;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3 частые ошибки при реализации DFS на Python</h2>
+      <div class="trap-grid">
+        <div class="trap-card">
+          <strong>1. Бесконечная рекурсия в циклах</strong>
+          Строка <code>visited.add(v)</code> должна стоять <b>до</b> цикла <code>for</code>. Если отметить вершину позже, алгоритм будет бесконечно ходить по циклу и выдаст <code>RecursionError</code>.
+        </div>
+        <div class="trap-card">
+          <strong>2. Изменяемый аргумент по умолчанию</strong>
+          Нельзя писать <code>def dfs(v, visited=set())</code>. В Python множество создастся один раз и сохранит старые вершины при следующем запуске программы.
+        </div>
+        <div class="trap-card">
+          <strong>3. Лимит глубины стека (1000)</strong>
+          По умолчанию Python разрешает не более 1000 вложенных вызовов рекурсии. Для графов из тысяч вершин применяют стек <code>list</code> в цикле <code>while</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ВКЛАДКА 2: ПРАКТИКА ==================== -->
+  <div class="section" id="tab-1">
+    <!-- Задание 1 -->
+    <div class="card">
+      <h2>Задание 1. Интерактивный обход графа</h2>
+      <p>Запущен рекурсивный <code>dfs(graph, 1, visited)</code>. Соседи каждой вершины упорядочены <b>по возрастанию номеров</b>. Кликайте по вершинам графа в том порядке, в котором они будут впервые посещены.</p>
+      <div class="grid-2">
+        <div>
+          <svg class="graph-svg" id="practice-svg" viewBox="0 0 380 240">
+            <!-- Рёбра: 1-2, 1-3, 2-4, 2-5, 3-6, 5-7, 6-7 -->
+            <line x1="60" y1="120" x2="150" y2="55" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="60" y1="120" x2="150" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="150" y1="55" x2="245" y2="30" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="150" y1="55" x2="245" y2="95" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="150" y1="185" x2="245" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="245" y1="95" x2="335" y2="140" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="245" y1="185" x2="335" y2="140" stroke="#94a3b8" stroke-width="2.5"/>
+
+            <g onclick="clickPracticeNode('1')"><circle id="p-node-1" class="node-circle clickable" cx="60" cy="120" r="19"/><text class="node-label" x="60" y="120">1</text></g>
+            <g onclick="clickPracticeNode('2')"><circle id="p-node-2" class="node-circle clickable" cx="150" cy="55" r="19"/><text class="node-label" x="150" y="55">2</text></g>
+            <g onclick="clickPracticeNode('3')"><circle id="p-node-3" class="node-circle clickable" cx="150" cy="185" r="19"/><text class="node-label" x="150" y="185">3</text></g>
+            <g onclick="clickPracticeNode('4')"><circle id="p-node-4" class="node-circle clickable" cx="245" cy="30" r="19"/><text class="node-label" x="245" y="30">4</text></g>
+            <g onclick="clickPracticeNode('5')"><circle id="p-node-5" class="node-circle clickable" cx="245" cy="95" r="19"/><text class="node-label" x="245" y="95">5</text></g>
+            <g onclick="clickPracticeNode('6')"><circle id="p-node-6" class="node-circle clickable" cx="245" cy="185" r="19"/><text class="node-label" x="245" y="185">6</text></g>
+            <g onclick="clickPracticeNode('7')"><circle id="p-node-7" class="node-circle clickable" cx="335" cy="140" r="19"/><text class="node-label" x="335" y="140">7</text></g>
+          </svg>
+        </div>
+        <div>
+          <p><strong>Ваш порядок посещения:</strong> <span id="p1-seq" style="font-family:monospace; font-size:1.05rem; color:#1d4ed8; font-weight:bold;">(нажмите на стартовую вершину 1)</span></p>
+          <div class="sim-controls">
+            <button class="btn secondary" onclick="resetPractice1()">Начать заново</button>
+            <button class="btn outline-warn" onclick="toggleSolution('sol-1', this)">Показать решение с объяснением</button>
+          </div>
+          <div class="feedback" id="fb-1"></div>
+
+          <div class="solution-box" id="sol-1">
+            <h4>Правильное решение: <code>1 → 2 → 4 → 5 → 7 → 6 → 3</code></h4>
+            <p style="margin:0 0 6px;"><b>Пошаговое объяснение хода алгоритма:</b></p>
+            <ol>
+              <li><b>Старт в 1:</b> посещаем <code>1</code>. Соседи по возрастанию: <code>[2, 3]</code>. Идём в меньшего — в <code>2</code>.</li>
+              <li><b>Вершина 2:</b> посещаем <code>2</code>. Соседи: <code>[1, 4, 5]</code>. Вершина <code>1</code> уже посещена, поэтому выбираем <code>4</code>.</li>
+              <li><b>Вершина 4 (тупик и откат):</b> посещаем <code>4</code>. Единственный сосед <code>2</code> уже в <code>visited</code>. Происходит <b>возврат (откат)</b> в вершину <code>2</code>.</li>
+              <li><b>Возврат в 2 → переход в 5:</b> у вершины <code>2</code> остался непосещённый сосед <code>5</code> — переходим в него.</li>
+              <li><b>Ветка 5 → 7 → 6 → 3:</b> из <code>5</code> единственный непосещённый путь ведёт в <code>7</code>; из <code>7</code> — в <code>6</code>; из <code>6</code> — в <code>3</code>.</li>
+              <li><b>Завершение:</b> у <code>3</code> все соседи (<code>1</code> и <code>6</code>) уже посещены. Алгоритм откатывается обратно до <code>1</code> и завершает работу.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Задание 2 -->
+    <div class="card">
+      <h2>Задание 2. Анализ стека вызовов</h2>
+      <p>Для того же графа из Задания 1 при запуске DFS из вершины <code>1</code> ответьте на два вопроса:</p>
+      <div class="grid-2">
+        <div>
+          <label><b>1. В какой вершине произойдёт самый первый тупик (откат)?</b></label><br>
+          <select id="p2-deadend" style="padding:8px; margin-top:6px; width:100%; border-radius:6px;">
+            <option value="">-- Выберите вершину --</option>
+            <option value="2">Вершина 2</option>
+            <option value="3">Вершина 3</option>
+            <option value="4">Вершина 4</option>
+            <option value="7">Вершина 7</option>
+          </select>
+        </div>
+        <div>
+          <label><b>2. Какова максимальная глубина стека (число одновременных вызовов <code>dfs</code>)?</b></label><br>
+          <select id="p2-depth" style="padding:8px; margin-top:6px; width:100%; border-radius:6px;">
+            <option value="">-- Выберите число --</option>
+            <option value="4">4 вызова</option>
+            <option value="5">5 вызовов</option>
+            <option value="6">6 вызовов</option>
+            <option value="7">7 вызовов</option>
+          </select>
+        </div>
+      </div>
+      <div class="sim-controls" style="margin-top:12px;">
+        <button class="btn" onclick="checkPractice2()">Проверить ответы</button>
+        <button class="btn outline-warn" onclick="toggleSolution('sol-2', this)">Показать решение с объяснением</button>
+      </div>
+      <div class="feedback" id="fb-2"></div>
+
+      <div class="solution-box" id="sol-2">
+        <h4>Правильное решение: 1) Вершина 4; 2) 6 вызовов</h4>
+        <p style="margin:0 0 6px;"><b>Объяснение:</b></p>
+        <ul>
+          <li><b>Почему первый тупик в вершине 4:</b> вызовы идут по цепочке <code>dfs(1) → dfs(2) → dfs(4)</code>. У вершины <code>4</code> есть только один сосед — <code>2</code>, и он уже помечен как посещённый. Непосещённых соседей нет, поэтому функция <code>dfs(4)</code> первой завершается и снимается со стека (возврат к <code>2</code>).</li>
+          <li><b>Почему максимальная глубина стека равна 6:</b> после возврата из <code>4</code> в стеке находятся 2 активных вызова: <code>[dfs(1), dfs(2)]</code>. Далее алгоритм без единого тупика погружается по ветке <code>dfs(5)</code> (3-й) → <code>dfs(7)</code> (4-й) → <code>dfs(6)</code> (5-й) → <code>dfs(3)</code> (6-й). В момент входа в вершину <code>3</code> в памяти одновременно находятся <b>6 незавершённых вызовов</b>. Вершина <code>4</code> к этому времени уже вышла из стека, поэтому глубина равна 6, а не 7.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Задание 3 -->
+    <div class="card">
+      <h2>Задание 3. Восстановите код функции DFS на Python</h2>
+      <p>Выберите правильные фрагменты кода в выпадающих списках, чтобы функция корректно выполняла рекурсивный поиск в глубину:</p>
+      <pre class="code-block">
+def dfs(graph, v, visited):
+    <select class="code-select" id="p3-line1">
+      <option value="">-- выберите строку 1 --</option>
+      <option value="add">visited.add(v)</option>
+      <option value="pop">visited.pop()</option>
+      <option value="clear">visited = set()</option>
+    </select>
+    print(v)
+    for neighbor in graph[v]:
+        if <select class="code-select" id="p3-line2">
+          <option value="">-- условие --</option>
+          <option value="in">neighbor in visited</option>
+          <option value="notin">neighbor not in visited</option>
+          <option value="eq">neighbor == v</option>
+        </select>:
+            <select class="code-select" id="p3-line3">
+              <option value="">-- рекурсивный вызов --</option>
+              <option value="self">dfs(graph, v, visited)</option>
+              <option value="next">dfs(graph, neighbor, visited)</option>
+              <option value="ret">return neighbor</option>
+            </select>
+      </pre>
+      <div class="sim-controls" style="margin-top:12px;">
+        <button class="btn" onclick="checkPractice3()">Проверить код</button>
+        <button class="btn outline-warn" onclick="toggleSolution('sol-3', this)">Показать решение с объяснением</button>
+      </div>
+      <div class="feedback" id="fb-3"></div>
+
+      <div class="solution-box" id="sol-3">
+        <h4>Правильное решение:</h4>
+        <pre class="code-block" style="margin: 8px 0;">
+def dfs(graph, v, visited):
+    visited.add(v)
+    print(v)
+    for neighbor in graph[v]:
+        if neighbor not in visited:
+            dfs(graph, neighbor, visited)</pre>
+        <p style="margin:6px 0 4px;"><b>Объяснение каждой строки:</b></p>
+        <ol>
+          <li><code>visited.add(v)</code> — фиксируем вершину <code>v</code> во множестве посещённых <b>сразу при входе</b> (до цикла <code>for</code>). Если не сделать этого до рекурсии, в графе с циклом алгоритм снова вернётся в <code>v</code> и упадёт с ошибкой <code>RecursionError</code>.</li>
+          <li><code>if neighbor not in visited:</code> — проверяем каждого соседа <code>neighbor</code>: идти вглубь нужно только в те вершины, в которых мы ещё не были.</li>
+          <li><code>dfs(graph, neighbor, visited)</code> — рекурсивный переход к непосещённому соседу <code>neighbor</code> (если передать <code>v</code>, функция будет бесконечно вызывать саму себя для одной и той же вершины).</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ВКЛАДКА 3: КОНТРОЛЬ ==================== -->
+  <div class="section" id="tab-2">
+    <div class="card">
+      <h2>Первичный контроль по теме «Алгоритм DFS»</h2>
+      <p>Заполните данные ученика, выполните 6 заданий (максимум 10 баллов) и нажмите кнопку отправки. Результаты автоматически сохранятся на Google Диск учителя.</p>
+
+      <div class="student-form">
+        <div>
+          <label><b>Фамилия, имя ученика *</b></label>
+          <input type="text" id="student-name" placeholder="Например: Иванов Алексей">
+        </div>
+        <div>
+          <label><b>Класс *</b></label>
+          <input type="text" id="student-class" placeholder="Например: 11А">
+        </div>
+      </div>
+
+      <!-- Вопрос 1 (1 балл) -->
+      <div class="q-block" id="qb-1">
+        <div class="q-title">1. (1 балл) Как расшифровывается аббревиатура DFS и какая структура данных лежит в основе его рекурсивной реализации?</div>
+        <label class="q-option"><input type="radio" name="q1" value="a"> Data Flow Search; очередь (FIFO)</label>
+        <label class="q-option"><input type="radio" name="q1" value="b"> Depth-First Search; стек вызовов функций (LIFO)</label>
+        <label class="q-option"><input type="radio" name="q1" value="c"> Direct File System; двусвязный список</label>
+      </div>
+
+      <!-- Вопрос 2 (1 балл) -->
+      <div class="q-block" id="qb-2">
+        <div class="q-title">2. (1 балл) Что является базовым случаем (условием прекращения погружения) для вызова <code>dfs(graph, v, visited)</code>?</div>
+        <label class="q-option"><input type="radio" name="q2" value="a"> У вершины <code>v</code> не осталось соседей, отсутствующих во множестве <code>visited</code></label>
+        <label class="q-option"><input type="radio" name="q2" value="b"> В графе найдено не менее двух циклов</label>
+        <label class="q-option"><input type="radio" name="q2" value="c"> Множество <code>visited</code> стало пустым</label>
+      </div>
+
+      <!-- Вопрос 3 (2 балла) -->
+      <div class="q-block" id="qb-3">
+        <div class="q-title">3. (2 балла) Дан ориентированный граф: <code>1: [2, 3], 2: [4], 3: [4, 5], 4: [5], 5: []</code>. Что выведет стандартный <code>dfs(graph, 1, set())</code>?</div>
+        <label class="q-option"><input type="radio" name="q3" value="a"> <code>1 2 3 4 5</code></label>
+        <label class="q-option"><input type="radio" name="q3" value="b"> <code>1 2 4 5 3</code></label>
+        <label class="q-option"><input type="radio" name="q3" value="c"> <code>1 3 5 4 2</code></label>
+      </div>
+
+      <!-- Вопрос 4 (2 балла) -->
+      <div class="q-block" id="qb-4">
+        <div class="q-title">4. (2 балла) Ученик написал строку <code>visited.add(v)</code> <u>после</u> цикла <code>for</code> в функции <code>dfs</code>. Что произойдёт при запуске этого кода на графе, содержащем цикл?</div>
+        <label class="q-option"><input type="radio" name="q4" value="a"> Программа отработает верно, но выведет вершины в обратном порядке</label>
+        <label class="q-option"><input type="radio" name="q4" value="b"> Произойдёт зацикливание и аварийное завершение с ошибкой <code>RecursionError</code></label>
+        <label class="q-option"><input type="radio" name="q4" value="c"> Программа посетит только стартовую вершину и сразу завершится</label>
+      </div>
+
+      <!-- Вопрос 5 (2 балла) -->
+      <div class="q-block" id="qb-5">
+        <div class="q-title">5. (2 балла) В графе <code>A: ['B', 'C'], B: ['D'], C: [], D: []</code> строку <code>print(v, end=' ')</code> перенесли в самый конец функции (после цикла <code>for</code>). Что выведет запуск из вершины <code>'A'</code>?</div>
+        <label class="q-option"><input type="radio" name="q5" value="a"> <code>A B D C</code></label>
+        <label class="q-option"><input type="radio" name="q5" value="b"> <code>D B C A</code></label>
+        <label class="q-option"><input type="radio" name="q5" value="c"> <code>C D B A</code></label>
+      </div>
+
+      <!-- Вопрос 6 (2 балла) -->
+      <div class="q-block" id="qb-6">
+        <div class="q-title">6. (2 балла) Для подсчёта количества компонент связности несвязного графа используется цикл по всем вершинам <code>for node in graph:</code>. Какое условие нужно поставить перед вызовом <code>dfs(graph, node, visited)</code> и увеличением счётчика <code>components += 1</code>?</div>
+        <label class="q-option"><input type="radio" name="q6" value="a"> <code>if len(graph[node]) &gt; 0:</code></label>
+        <label class="q-option"><input type="radio" name="q6" value="b"> <code>if node not in visited:</code></label>
+        <label class="q-option"><input type="radio" name="q6" value="c"> <code>if node in visited:</code></label>
+      </div>
+
+      <div class="sim-controls">
+        <button class="btn success" id="btn-submit" onclick="submitControl()">Завершить и отправить на Google Диск</button>
+        <button class="btn secondary" id="btn-download" style="display:none;" onclick="downloadBackup()">Скачать резервный файл (.txt)</button>
+      </div>
+
+      <div class="feedback" id="control-result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // URL веб-приложения Google Apps Script
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwEoBiUEIWOPi8KS3bNA7c05iqZVk4JeNcdICuZYPDkNx8tlp29G7L3hJq7iTbWRe7C/exec';
+
+  // Переключение вкладок
+  function switchTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
+  }
+
+  // Показ / скрытие блока с решением и объяснением
+  function toggleSolution(boxId, btnEl) {
+    const box = document.getElementById(boxId);
+    const isVisible = box.classList.toggle('visible');
+    if (btnEl) {
+      btnEl.textContent = isVisible ? 'Скрыть решение' : 'Показать решение с объяснением';
+    }
+  }
+
+  function showSolution(boxId) {
+    const box = document.getElementById(boxId);
+    if (box && !box.classList.contains('visible')) {
+      box.classList.add('visible');
+      const card = box.closest('.card');
+      if (card) {
+        const btn = card.querySelector('.outline-warn');
+        if (btn) btn.textContent = 'Скрыть решение';
+      }
+    }
+  }
+
+  // ==================== ЛОГИКА СИМУЛЯТОРА ТЕОРИИ ====================
+  const simSteps = [
+    { line: 1, stack: ['dfs("A")'], current: 'A', visited: [], out: [], text: 'Вызов dfs("A"). Вершина A помещается на вершину стека.' },
+    { line: 2, stack: ['dfs("A")'], current: 'A', visited: ['A'], out: [], text: 'visited.add("A") — помечаем A как посещённую до перехода к соседям.' },
+    { line: 3, stack: ['dfs("A")'], current: 'A', visited: ['A'], out: ['A'], text: 'print("A") — выводим A на экран. Переходим к соседям A: ["B", "C"].' },
+    { line: 6, stack: ['dfs("A")', 'dfs("B")'], current: 'B', visited: ['A', 'B'], out: ['A', 'B'], text: 'Сосед B не посещён. Погружаемся в dfs("B"), отмечаем и выводим B. Соседи B: ["A", "D", "E"].' },
+    { line: 6, stack: ['dfs("A")', 'dfs("B")', 'dfs("D")'], current: 'D', visited: ['A', 'B', 'D'], out: ['A', 'B', 'D'], text: 'Сосед A уже в visited. Переходим к D: вызываем dfs("D"), отмечаем и выводим D.' },
+    { line: 4, stack: ['dfs("A")', 'dfs("B")'], current: 'B', visited: ['A', 'B', 'D'], out: ['A', 'B', 'D'], text: 'У вершины D единственный сосед B уже посещён — ТУПИК! dfs("D") завершается, происходит откат к B.' },
+    { line: 6, stack: ['dfs("A")', 'dfs("B")', 'dfs("E")'], current: 'E', visited: ['A', 'B', 'D', 'E'], out: ['A', 'B', 'D', 'E'], text: 'Продолжаем цикл в B: следующий сосед E не посещён. Вызываем dfs("E"), выводим E.' },
+    { line: 6, stack: ['dfs("A")', 'dfs("B")', 'dfs("E")', 'dfs("F")'], current: 'F', visited: ['A', 'B', 'D', 'E', 'F'], out: ['A', 'B', 'D', 'E', 'F'], text: 'Из E переходим в непосещённого соседа F. Вызываем dfs("F"), выводим F.' },
+    { line: 6, stack: ['dfs("A")', 'dfs("B")', 'dfs("E")', 'dfs("F")', 'dfs("C")'], current: 'C', visited: ['A', 'B', 'D', 'E', 'F', 'C'], out: ['A', 'B', 'D', 'E', 'F', 'C'], text: 'Из F переходим в C. Максимальная глубина стека = 5 кадров!' },
+    { line: 1, stack: [], current: null, visited: ['A', 'B', 'D', 'E', 'F', 'C'], out: ['A', 'B', 'D', 'E', 'F', 'C'], text: 'Все соседи C, F, E, B, A уже в visited. Кадры по очереди снимаются со стека. Обход завершён!' }
+  ];
+
+  let curStep = -1;
+
+  function renderSim() {
+    document.querySelectorAll('#theory-code .code-line').forEach(el => el.classList.remove('highlight'));
+    ['A','B','C','D','E','F'].forEach(id => {
+      const g = document.getElementById('t-node-' + id);
+      g.querySelector('circle').classList.remove('visited', 'current');
+      g.querySelector('text').classList.remove('current-text');
+    });
+
+    if (curStep < 0) {
+      document.getElementById('stack-depth').textContent = '0';
+      document.getElementById('stack-container').innerHTML = '<div style="color:#64748b; text-align:center; margin:auto;">Стек пуст</div>';
+      document.getElementById('sim-visited').textContent = '';
+      document.getElementById('sim-output').textContent = '';
+      document.getElementById('sim-explanation').innerHTML = 'Нажмите «Шаг вперёд», чтобы запустить <code>dfs(graph, "A", visited)</code>.';
+      document.getElementById('btn-prev').disabled = true;
+      document.getElementById('btn-next').disabled = false;
+      return;
+    }
+
+    const st = simSteps[curStep];
+    const lineEl = document.getElementById('cl-' + st.line);
+    if (lineEl) lineEl.classList.add('highlight');
+
+    st.visited.forEach(v => {
+      document.getElementById('t-node-' + v).querySelector('circle').classList.add('visited');
+    });
+    if (st.current) {
+      const curG = document.getElementById('t-node-' + st.current);
+      curG.querySelector('circle').classList.add('current');
+      curG.querySelector('text').classList.add('current-text');
+    }
+
+    document.getElementById('stack-depth').textContent = st.stack.length;
+    const stackBox = document.getElementById('stack-container');
+    if (st.stack.length === 0) {
+      stackBox.innerHTML = '<div style="color:#059669; text-align:center; margin:auto; font-weight:bold;">Стек очищен (обход окончен)</div>';
+    } else {
+      stackBox.innerHTML = st.stack.map((frame, i) =>
+        `<div class="stack-frame ${i === st.stack.length - 1 ? 'top' : ''}">${frame}</div>`
+      ).join('');
+    }
+
+    document.getElementById('sim-visited').textContent = st.visited.map(x => `'${x}'`).join(', ');
+    document.getElementById('sim-output').textContent = st.out.join(' ');
+    document.getElementById('sim-explanation').textContent = st.text;
+
+    document.getElementById('btn-prev').disabled = curStep <= 0;
+    document.getElementById('btn-next').disabled = curStep >= simSteps.length - 1;
+  }
+
+  function stepSim(delta) {
+    curStep = Math.max(0, Math.min(simSteps.length - 1, curStep + delta));
+    renderSim();
+  }
+
+  function resetSim() {
+    curStep = -1;
+    renderSim();
+  }
+
+  // ==================== ЛОГИКА ПРАКТИКИ (ЭТАП 2) ====================
+  const practiceDone = [false, false, false];
+  function updatePracticeBadge() {
+    const count = practiceDone.filter(Boolean).length;
+    document.getElementById('practice-badge').textContent = `${count}/3`;
+  }
+
+  // Задание 1: граф 1:[2,3], 2:[1,4,5], 3:[1,6], 4:[2], 5:[2,7], 6:[3,7], 7:[5,6]
+  const expectedSeq = ['1', '2', '4', '5', '7', '6', '3'];
+  let userSeq = [];
+
+  function clickPracticeNode(nodeId) {
+    if (practiceDone[0]) return;
+    const expected = expectedSeq[userSeq.length];
+    const fb = document.getElementById('fb-1');
+
+    if (nodeId === expected) {
+      userSeq.push(nodeId);
+      document.getElementById('p-node-' + nodeId).classList.add('visited');
+      document.getElementById('p1-seq').textContent = userSeq.join(' → ');
+      fb.className = 'feedback';
+      fb.style.display = 'none';
+
+      if (userSeq.length === expectedSeq.length) {
+        practiceDone[0] = true;
+        updatePracticeBadge();
+        fb.className = 'feedback ok';
+        fb.textContent = 'Верно! Полный обход выполнен правильно.';
+        showSolution('sol-1');
+      }
+    } else {
+      fb.className = 'feedback err';
+      if (userSeq.length === 0) {
+        fb.textContent = 'Ошибка: обход начинается со стартовой вершины 1.';
+      } else if (userSeq[userSeq.length - 1] === '4') {
+        fb.textContent = `Неверно (${nodeId}). Вершина 4 — тупик, алгоритм откатывается к вершине 2 и идёт в её следующего непосещённого соседа.`;
+      } else {
+        fb.textContent = `Неверно (${nodeId}). Выберите непосещённого соседа текущей вершины с наименьшим номером (или откатитесь назад, если таких нет).`;
+      }
+    }
+  }
+
+  function resetPractice1() {
+    userSeq = [];
+    practiceDone[0] = false;
+    updatePracticeBadge();
+    ['1','2','3','4','5','6','7'].forEach(id => {
+      document.getElementById('p-node-' + id).classList.remove('visited');
+    });
+    document.getElementById('p1-seq').textContent = '(нажмите на стартовую вершину 1)';
+    const fb = document.getElementById('fb-1');
+    fb.className = 'feedback';
+    fb.style.display = 'none';
+  }
+
+  // Задание 2
+  function checkPractice2() {
+    const d1 = document.getElementById('p2-deadend').value;
+    const d2 = document.getElementById('p2-depth').value;
+    const fb = document.getElementById('fb-2');
+
+    if (!d1 || !d2) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Выберите оба ответа.';
+      return;
+    }
+    if (d1 === '4' && d2 === '6') {
+      practiceDone[1] = true;
+      updatePracticeBadge();
+      fb.className = 'feedback ok';
+      fb.textContent = 'Верно! Оба ответа правильные.';
+      showSolution('sol-2');
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Есть ошибка. Нажмите «Показать решение с объяснением», чтобы разобрать ход рекурсии.';
+    }
+  }
+
+  // Задание 3
+  function checkPractice3() {
+    const l1 = document.getElementById('p3-line1').value;
+    const l2 = document.getElementById('p3-line2').value;
+    const l3 = document.getElementById('p3-line3').value;
+    const fb = document.getElementById('fb-3');
+
+    if (l1 === 'add' && l2 === 'notin' && l3 === 'next') {
+      practiceDone[2] = true;
+      updatePracticeBadge();
+      fb.className = 'feedback ok';
+      fb.textContent = 'Код собран абсолютно правильно!';
+      showSolution('sol-3');
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Код содержит ошибку. Проверьте выбранные фрагменты или откройте разбор решения.';
+    }
+  }
+
+  // ==================== ЛОГИКА КОНТРОЛЯ И ОТПРАВКИ (ЭТАП 3) ====================
+  let lastReportText = '';
+
+  function submitControl() {
+    const name = document.getElementById('student-name').value.trim();
+    const sClass = document.getElementById('student-class').value.trim();
+    const resBox = document.getElementById('control-result');
+
+    if (!name || !sClass) {
+      resBox.className = 'feedback err';
+      resBox.textContent = 'Пожалуйста, укажите фамилию, имя и класс перед отправкой.';
+      return;
+    }
+
+    const key = [
+      { name: 'q1', ans: 'b', pts: 1 },
+      { name: 'q2', ans: 'a', pts: 1 },
+      { name: 'q3', ans: 'b', pts: 2 },
+      { name: 'q4', ans: 'b', pts: 2 },
+      { name: 'q5', ans: 'b', pts: 2 },
+      { name: 'q6', ans: 'b', pts: 2 }
+    ];
+
+    let score = 0;
+    const maxScore = 10;
+    const detailsArr = [];
+
+    for (let i = 0; i < key.length; i++) {
+      const checked = document.querySelector(`input[name="${key[i].name}"]:checked`);
+      if (!checked) {
+        resBox.className = 'feedback err';
+        resBox.textContent = `Ответьте на все вопросы (пропущен вопрос №${i + 1}).`;
+        return;
+      }
+      const isOk = checked.value === key[i].ans;
+      if (isOk) score += key[i].pts;
+      detailsArr.push(`В${i + 1}:${isOk ? '+' : '-'}(${checked.value})`);
+    }
+
+    const percent = Math.round((score / maxScore) * 100);
+    const practiceStatus = `${practiceDone.filter(Boolean).length}/3`;
+    const detailsStr = detailsArr.join('; ');
+
+    lastReportText =
+      `Ученик: ${name}\n` +
+      `Класс: ${sClass}\n` +
+      `Дата: ${new Date().toLocaleString('ru-RU')}\n` +
+      `Тренажёр (этап 2): ${practiceStatus}\n` +
+      `Первичный контроль: ${score} из ${maxScore} баллов (${percent}%)\n` +
+      `Детализация: ${detailsStr}\n`;
+
+    document.getElementById('btn-submit').disabled = true;
+    document.getElementById('btn-download').style.display = 'inline-block';
+
+    const payload = {
+      studentName: name,
+      studentClass: sClass,
+      practiceStatus: practiceStatus,
+      score: score,
+      maxScore: maxScore,
+      details: detailsStr
+    };
+
+    resBox.className = 'feedback ok';
+    resBox.innerHTML = `<b>Результат: ${score} из ${maxScore} баллов (${percent}%).</b> Отправка данных на Google Диск учителя...`;
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      resBox.className = 'feedback ok';
+      resBox.innerHTML =
+        `<b>Результат: ${score} из ${maxScore} баллов (${percent}%).</b><br>` +
+        `✅ Данные успешно отправлены в журнал на Google Диске учителя!`;
+    })
+    .catch(() => {
+      resBox.className = 'feedback err';
+      resBox.innerHTML =
+        `<b>Результат: ${score} из ${maxScore} баллов (${percent}%).</b><br>` +
+        `❌ Не удалось подключиться к серверу Google. Нажмите «Скачать резервный файл (.txt)» и сдайте его учителю.`;
+    });
+  }
+
+  function downloadBackup() {
+    const blob = new Blob([lastReportText], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'DFS_результат.txt';
+    link.click();
+  }
+</script>
+
+</body>
+</html>
