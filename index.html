@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СОР · Логические операции, таблицы истинности и логические элементы ПК (9 класс)</title>
+<script>
+/* ============ НАСТРОЙКА (для учителя) ============
+   GOOGLE_DRIVE_URL — адрес веб-приложения Google Apps Script для сохранения на Google Диск. */
+const GOOGLE_DRIVE_URL = "https://script.google.com/macros/s/AKfycbwDNyoOCfHNx_e2tosAx5h9jpGUZoClHgZsJ7JGmN7KOIlRhDgrAKxWUJOfnzu301zdZQ/exec";
+const CLASS_LIST = ["9А", "9Б", "9В"];
+const EXAM_MINUTES = 25;
+const MAX_VIOLATIONS = 2;
+</script>
+<style>
+  :root{
+    --bg:#f2f6fc; --card:#ffffff; --head:#dbe8fa; --line:#c7d6ee; --accent:#2b67c9; --accent2:#e9f1ff;
+    --ok:#22924d; --okbg:#e3f6ea; --bad:#d96b1f; --badbg:#fff1df; --wire:#8c97ab; --on:#16a34a; --text:#1f2a3d;
+    --gate:#fff3b8; --gatestroke:#5a4a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.4;user-select:none}
+  header{background:var(--head);border-bottom:2px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:10}
+  .hrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+  h1{margin:0;font-size:25px;color:#1d4f9e}
+  .badge{background:#fff;border:2px solid #9db6e0;border-radius:10px;padding:4px 12px;font-weight:bold;color:#1d4f9e;font-size:18px}
+  .badge.warn{background:#fff1df;border-color:#e58a1f;color:#b45f00}
+  .badge.danger{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .spacer{flex:1}
+  main{max-width:1060px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(29,79,158,.05)}
+  .card h2{margin:0 0 10px;color:#1d4f9e;font-size:24px;border-bottom:1px solid #e2ebf8;padding-bottom:6px}
+  .pts{float:right;font-size:18px;background:var(--accent2);color:#1d4f9e;padding:2px 10px;border-radius:8px;font-weight:bold}
+  label{display:block;margin:10px 0 4px;font-weight:bold}
+  input[type="text"],select{font-family:inherit;font-size:21px;padding:7px 10px;border:2px solid #9db6e0;border-radius:10px;background:#fff;color:var(--text);width:100%;max-width:380px}
+  button{font-family:inherit;font-size:19px;padding:8px 16px;border-radius:10px;border:2px solid #9db6e0;background:#fff;color:#1d4f9e;cursor:pointer}
+  button:hover{background:var(--accent2)}
+  button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+  button.main:hover{background:#2155aa}
+  button:disabled{opacity:.5;cursor:default}
+  .hidden{display:none!important}
+  .note{font-size:18px;color:#4b5a73}
+  .rule{background:#fff8eb;border-left:6px solid #dc2626;padding:12px 16px;border-radius:8px;margin:12px 0;font-size:19px}
+  /* Таблицы и элементы управления */
+  .match-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #e7eef9}
+  .match-row:last-child{border-bottom:none}
+  .match-q{flex:1;min-width:250px;font-weight:bold}
+  .match-row select{max-width:440px;font-size:19px;padding:5px 8px}
+  .tf-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid #e7eef9}
+  .tf-row:last-child{border-bottom:none}
+  .tf-btns{display:flex;gap:8px}
+  .tf-btns button{min-width:74px;padding:5px 12px}
+  .tf-btns button.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d;font-weight:bold}
+  .g3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:10px}
+  .g3-card{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fafcff}
+  .bit-btn{font-size:22px;font-weight:bold;min-width:54px;padding:4px 12px;margin:0 4px}
+  .bit-btn.v0{background:#dbeafe;border:2.5px solid #1d4f9e;color:#0f2952;font-weight:bold;box-shadow:0 0 0 2px rgba(29,79,158,.18)}
+  .bit-btn.v1{background:#d9f7e4;border:2.5px solid var(--ok);color:#0f5132;font-weight:bold;box-shadow:0 0 0 2px rgba(34,146,77,.2)}
+  table.tt{border-collapse:collapse;margin:12px auto;font-size:21px}
+  table.tt th,table.tt td{border:2px solid #b8c9e6;padding:6px 16px;text-align:center}
+  table.tt th{background:#e6eefb}
+  .tt-cell{width:54px;height:38px;font-size:21px;font-weight:bold;padding:2px}
+  .tt-cell.empty{background:#fff;color:#94a3b8}
+  .tt-cell.v0{background:#dbeafe;border-color:#1d4f9e;color:#0f2952}
+  .tt-cell.v1{background:#dcfce7;border-color:var(--ok);color:#14532d}
+  .pairs-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+  .pair-btn{font-size:21px;padding:8px 16px}
+  .pair-btn.sel{background:#ffe680;border-color:#d9a400;color:#1f2a3d;font-weight:bold}
+  .scheme-box{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+  .set-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#f7faff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%}
+  .expr-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;width:100%}
+  .status{margin-top:12px;padding:10px 14px;border-radius:10px;font-weight:bold}
+  .status.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+  .status.bad{background:var(--badbg);color:#b45f00;border:1px solid var(--bad)}
+  .status.danger{background:#fee2e2;color:#991b1b;border:1px solid #dc2626}
+  .status.wait{background:#eef4ff;color:#1d4f9e;border:1px solid #9db6e0}
+  .res-table{border-collapse:collapse;width:100%;margin:12px 0;font-size:19px}
+  .res-table th,.res-table td{border:2px solid #b8c9e6;padding:7px 10px;text-align:left}
+  .res-table th{background:#e6eefb}
+  .overlay-warn{position:fixed;inset:0;background:rgba(15,23,42,.9);color:#fff;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .overlay-box{background:#fff;color:#1f2a3d;border-radius:16px;padding:24px 28px;max-width:540px;border:3px solid #dc2626}
+  svg text{font-family:"Times New Roman",Times,serif}
+  .w{fill:none;stroke:#64748b;stroke-width:3}
+  .gbox{fill:var(--gate);stroke:var(--gatestroke);stroke-width:2.2}
+  .gsym{font-size:22px;font-weight:bold;text-anchor:middle;fill:#1f2a3d}
+  .ginv{fill:#fff;stroke:var(--gatestroke);stroke-width:2.2}
+  .lbl{font-size:21px;font-style:italic;font-weight:bold;fill:#1d4f9e}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <h1>СОР · Логика и логические элементы ПК (9 класс)</h1>
+    <div class="spacer"></div>
+    <span class="badge hidden" id="bStudent"></span>
+    <span class="badge hidden" id="bVar"></span>
+    <span class="badge hidden" id="bTimer">⏱ 25:00</span>
+    <span class="badge warn hidden" id="bGuard">Нарушений: 0 / 2</span>
+  </div>
+</header>
+
+<main>
+  <!-- ЭКРАН ВХОДА -->
+  <section id="secLogin" class="card">
+    <h2>Регистрация перед выполнением СОР</h2>
+    <p>Введите фамилию, имя и выберите свой класс. Система сформирует индивидуальный вариант заданий, развернёт окно на весь экран и запустит таймер (<b>25 минут</b>).</p>
+    <div class="rule">
+      <b>Внимание! Правила проведения и контроль самостоятельности:</b><br>
+      1. При нажатии кнопки <b>«Начать СОР»</b> страница автоматически откроется в <b>полноэкранном режиме</b>. Не выходите из полноэкранного режима (не нажимайте <code>Esc</code> или <code>F11</code>).<br>
+      2. Во время работы запрещено переключаться на другие вкладки, окна или программы, а также сворачивать браузер.<br>
+      3. <b>Первое нарушение</b> (переключение вкладки/окна или выход из полноэкранного режима) фиксируется как предупреждение.<br>
+      4. <b>При совершении 2-го нарушения работа автоматически закрывается</b>, текущие ответы фиксируются и отправляются учителю, а повторное открытие блокируется.
+    </div>
+    <label for="inSurname">Фамилия</label>
+    <input type="text" id="inSurname" placeholder="Например: Иванов" autocomplete="off">
+    <label for="inName">Имя</label>
+    <input type="text" id="inName" placeholder="Например: Иван" autocomplete="off">
+    <label for="inClass">Класс</label>
+    <select id="inClass"></select>
+    <div id="loginErr" class="status bad hidden"></div>
+    <div style="margin-top:16px">
+      <button class="main" id="btnStart">Начать СОР</button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН ЗАДАНИЙ -->
+  <form id="secExam" class="hidden" onsubmit="return false;">
+    <div id="tasksContainer"></div>
+    <div class="card" style="text-align:center">
+      <p class="note">Проверьте все ответы перед отправкой. После нажатия кнопки изменить ответы будет нельзя.</p>
+      <button class="main" id="btnSubmit" style="font-size:21px;padding:10px 26px">Завершить СОР и отправить результат</button>
+      <div id="examErr" class="status bad hidden"></div>
+    </div>
+  </form>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТА -->
+  <section id="secResult" class="card hidden"></section>
+</main>
+
+<!-- ПРЕДУПРЕЖДЕНИЕ ПРИ 1-М НАРУШЕНИИ -->
+<div id="warnModal" class="overlay-warn hidden">
+  <div class="overlay-box">
+    <h2 style="color:#b45f00;margin-top:0">⚠ Предупреждение: нарушение 1 из 2!</h2>
+    <p id="warnText"></p>
+    <p style="font-weight:bold;color:#991b1b">При следующем (втором) нарушении работа будет немедленно закрыта!</p>
+    <button class="main" id="btnCloseWarn">Вернуться в полноэкранный режим</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ===== ДЕТЕРМИНИРОВАННЫЙ ГЕНЕРАТОР ПСЕВДОСЛУЧАЙНЫХ ЧИСЕЛ (по ФИО + класс + соль) ===== */
+function hashStr(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return function() {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr, rng) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+/* ===== БАНК ЗАДАНИЙ ДЛЯ ИНДИВИДУАЛЬНОЙ ГЕНЕРАЦИИ ===== */
+const OPS_INFO = {
+  AND: { name: "Конъюнкция (логическое «И»)", gost: "Прямоугольник с символом «&»", sym: "&", inv: false, fn: (a,b) => a & b },
+  OR:  { name: "Дизъюнкция (логическое «ИЛИ»)", gost: "Прямоугольник с символом «1»", sym: "1", inv: false, fn: (a,b) => a | b },
+  NOT: { name: "Инверсия (логическое «НЕ»)", gost: "Прямоугольник с символом «1» и кружком на выходе", sym: "1", inv: true, fn: (a) => 1 - a },
+  XOR: { name: "Исключающее «ИЛИ» (XOR)", gost: "Прямоугольник с символом «=1»", sym: "=1", inv: false, fn: (a,b) => a ^ b }
+};
+
+const TF_BANK = [
+  { text: "Элемент И выдаёт 1, если хотя бы на одном его входе 1.", ans: 0 },
+  { text: "Элемент И выдаёт 1 только тогда, когда на обоих его входах 1.", ans: 1 },
+  { text: "Исключающее «ИЛИ» (XOR) выдаёт 0, когда на обоих входах 1.", ans: 1 },
+  { text: "Исключающее «ИЛИ» (XOR) выдаёт 1, когда сигналы на входах одинаковые.", ans: 0 },
+  { text: "Инвертор (элемент НЕ) имеет два входа и один выход.", ans: 0 },
+  { text: "Инвертор (элемент НЕ) имеет один вход и меняет сигнал на противоположный.", ans: 1 },
+  { text: "Элемент ИЛИ выдаёт 0 только тогда, когда на обоих входах 0.", ans: 1 },
+  { text: "Элемент ИЛИ выдаёт 1 только тогда, когда на обоих входах 1.", ans: 0 },
+  { text: "Кружок на выходе элемента по ГОСТ 2.743-91 означает операцию инверсии (НЕ).", ans: 1 },
+  { text: "Символ «=1» внутри прямоугольника обозначает операцию конъюнкции (И).", ans: 0 }
+];
+
+const T4_BANK = [
+  {
+    expr: "(A ∨ B) ∧ ¬B",
+    col1Name: "A ∨ B",
+    col2Name: "¬B",
+    evalRow: (a, b) => {
+      const c1 = a | b;
+      const c2 = 1 - b;
+      return [c1, c2, c1 & c2];
+    }
+  },
+  {
+    expr: "(A ∧ B) ∨ ¬A",
+    col1Name: "A ∧ B",
+    col2Name: "¬A",
+    evalRow: (a, b) => {
+      const c1 = a & b;
+      const c2 = 1 - a;
+      return [c1, c2, c1 | c2];
+    }
+  },
+  {
+    expr: "¬(A ∧ B) ∧ A",
+    col1Name: "A ∧ B",
+    col2Name: "¬(A ∧ B)",
+    evalRow: (a, b) => {
+      const c1 = a & b;
+      const c2 = 1 - c1;
+      return [c1, c2, c2 & a];
+    }
+  },
+  {
+    expr: "(A ⊕ B) ∨ ¬B",
+    col1Name: "A ⊕ B",
+    col2Name: "¬B",
+    evalRow: (a, b) => {
+      const c1 = a ^ b;
+      const c2 = 1 - b;
+      return [c1, c2, c1 | c2];
+    }
+  },
+  {
+    expr: "¬(A ∨ B) ∨ B",
+    col1Name: "A ∨ B",
+    col2Name: "¬(A ∨ B)",
+    evalRow: (a, b) => {
+      const c1 = a | b;
+      const c2 = 1 - c1;
+      return [c1, c2, c2 | b];
+    }
+  }
+];
+
+const T6_BANK = [
+  {
+    g1: "AND", g2: "NOT", g3: "OR",
+    desc1: "Элемент 1 («И», &) получает входы A и B, его выход — X.",
+    desc2: "Элемент 2 («НЕ», инвертор) получает вход C, его выход — Y.",
+    desc3: "Элемент 3 («ИЛИ», 1) получает входы X и Y, его выход — F.",
+    validExprs: ["(A∧B)∨¬C", "(A&B)∨¬C", "(AИB)ИЛИНЕC", "A∧B∨¬C", "A&B∨¬C", "¬C∨(A∧B)", "¬C∨A∧B", "(B∧A)∨¬C", "B∧A∨¬C"],
+    canonical: "(A ∧ B) ∨ ¬C"
+  },
+  {
+    g1: "OR", g2: "NOT", g3: "AND",
+    desc1: "Элемент 1 («ИЛИ», 1) получает входы A и B, его выход — X.",
+    desc2: "Элемент 2 («НЕ», инвертор) получает вход C, его выход — Y.",
+    desc3: "Элемент 3 («И», &) получает входы X и Y, его выход — F.",
+    validExprs: ["(A∨B)∧¬C", "(A∨B)&¬C", "(AИЛИB)ИНЕC", "¬C∧(A∨B)", "(B∨A)∧¬C"],
+    canonical: "(A ∨ B) ∧ ¬C"
+  },
+  {
+    g1: "XOR", g2: "NOT", g3: "AND",
+    desc1: "Элемент 1 («XOR», =1) получает входы A и B, его выход — X.",
+    desc2: "Элемент 2 («НЕ», инвертор) получает вход C, его выход — Y.",
+    desc3: "Элемент 3 («И», &) получает входы X и Y, его выход — F.",
+    validExprs: ["(A⊕B)∧¬C", "(A⊕B)&¬C", "¬C∧(A⊕B)", "(B⊕A)∧¬C"],
+    canonical: "(A ⊕ B) ∧ ¬C"
+  },
+  {
+    g1: "AND", g2: "NOT", g3: "XOR",
+    desc1: "Элемент 1 («И», &) получает входы A и B, его выход — X.",
+    desc2: "Элемент 2 («НЕ», инвертор) получает вход C, его выход — Y.",
+    desc3: "Элемент 3 («XOR», =1) получает входы X и Y, его выход — F.",
+    validExprs: ["(A∧B)⊕¬C", "(A&B)⊕¬C", "A∧B⊕¬C", "¬C⊕(A∧B)", "¬C⊕A∧B"],
+    canonical: "(A ∧ B) ⊕ ¬C"
+  }
+];
+
+/* ===== СОСТОЯНИЕ РАБОТЫ ===== */
+let STATE = {
+  student: null,
+  variantCode: "",
+  tasks: null,
+  answers: {
+    t1: ["", "", "", ""],
+    t2: [null, null, null, null],
+    t3: [null, null, null, null],
+    t4: [[null,null,null],[null,null,null],[null,null,null],[null,null,null]],
+    t5: [],
+    t6: { s1: [null, null, null], s2: [null, null, null], expr: "" }
+  },
+  tabSwitches: 0,
+  switchLog: [],
+  lastViolationTs: 0,
+  fullscreenArmed: false,
+  startTime: 0,
+  timerId: null,
+  secondsLeft: EXAM_MINUTES * 60,
+  submitted: false
+};
+
+function studentKey(f, c) {
+  return (c + "|" + f).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+}
+function driveFileName(f, c) {
+  return studentKey(f, c).replace(/\|/g, "_").replace(/[\\\/:*?"<>|]+/g, "").replace(/\s+/g, "_") + ".json";
+}
+
+/* ===== SVG-ОТРИСОВКА ЭЛЕМЕНТОВ И СХЕМЫ ===== */
+function drawGateMiniSVG(op, a, b) {
+  const info = OPS_INFO[op];
+  const one = op === "NOT";
+  return `<svg width="210" height="96" viewBox="0 0 210 96">
+    ${one
+      ? `<text x="16" y="42" class="lbl">A=${a}</text><line x1="16" y1="48" x2="76" y2="48" class="w"/>`
+      : `<text x="16" y="25" class="lbl">A=${a}</text><line x1="16" y1="30" x2="76" y2="30" class="w"/>
+         <text x="16" y="61" class="lbl">B=${b}</text><line x1="16" y1="66" x2="76" y2="66" class="w"/>`}
+    <rect x="76" y="14" width="54" height="68" rx="3" class="gbox"/>
+    <text x="103" y="44" class="gsym">${info.sym === "&" ? "&amp;" : info.sym}</text>
+    ${info.inv
+      ? `<circle cx="136" cy="48" r="6" class="ginv"/><line x1="142" y1="48" x2="188" y2="48" class="w"/>`
+      : `<line x1="130" y1="48" x2="188" y2="48" class="w"/>`}
+    <text x="174" y="40" class="lbl">F</text>
+  </svg>`;
+}
+
+function drawScheme6SVG(t6) {
+  const s1 = OPS_INFO[t6.g1], s2 = OPS_INFO[t6.g2], s3 = OPS_INFO[t6.g3];
+  return `<svg width="450" height="175" viewBox="0 0 450 175" style="max-width:100%;height:auto">
+    <!-- Входы A, B -> G1 -->
+    <text x="14" y="32" class="lbl">A</text><line x1="34" y1="28" x2="90" y2="28" class="w"/>
+    <text x="14" y="68" class="lbl">B</text><line x1="34" y1="64" x2="90" y2="64" class="w"/>
+    <rect x="90" y="14" width="54" height="64" rx="3" class="gbox"/>
+    <text x="117" y="42" class="gsym">${s1.sym === "&" ? "&amp;" : s1.sym}</text>
+    <text x="117" y="68" font-size="14" text-anchor="middle" fill="#5a4a00">Эл. 1</text>
+
+    <!-- Вход C -> G2 -->
+    <text x="14" y="136" class="lbl">C</text><line x1="34" y1="132" x2="90" y2="132" class="w"/>
+    <rect x="90" y="102" width="54" height="60" rx="3" class="gbox"/>
+    <text x="117" y="128" class="gsym">${s2.sym}</text>
+    <text x="117" y="153" font-size="14" text-anchor="middle" fill="#5a4a00">Эл. 2</text>
+    <circle cx="150" cy="132" r="6" class="ginv"/>
+
+    <!-- Провода X и Y -> G3 -->
+    <polyline points="144,46 215,46 215,72 255,72" class="w"/>
+    <text x="176" y="39" class="lbl">X</text>
+    <polyline points="156,132 215,132 215,108 255,108" class="w"/>
+    <text x="176" y="124" class="lbl">Y</text>
+
+    <!-- G3 -> F -->
+    <rect x="255" y="56" width="56" height="68" rx="3" class="gbox"/>
+    <text x="283" y="85" class="gsym">${s3.sym === "&" ? "&amp;" : s3.sym}</text>
+    <text x="283" y="112" font-size="14" text-anchor="middle" fill="#5a4a00">Эл. 3</text>
+    <line x1="311" y1="90" x2="395" y2="90" class="w"/>
+    <text x="372" y="82" class="lbl">F</text>
+  </svg>`;
+}
+
+/* ===== ГЕНЕРАЦИЯ ВАРИАНТА ===== */
+function buildVariant(fio, cls) {
+  const key = studentKey(fio, cls);
+  const seed = hashStr("SOR9_LOGIC_2026|" + key);
+  const rng = makeRng(seed);
+  const variantCode = "В-" + String((seed % 899) + 100);
+
+  // Задание 1: перемешиваем операции и варианты ГОСТ
+  const opsOrder = shuffled(["AND", "OR", "NOT", "XOR"], rng);
+  const gostOptions = shuffled(["AND", "OR", "NOT", "XOR"], rng).map(op => ({
+    code: op,
+    label: OPS_INFO[op].gost
+  }));
+
+  // Задание 2: 4 утверждения (2 верных + 2 неверных, перемешаны)
+  const trues = shuffled(TF_BANK.filter(x => x.ans === 1), rng).slice(0, 2);
+  const falses = shuffled(TF_BANK.filter(x => x.ans === 0), rng).slice(0, 2);
+  const t2List = shuffled([...trues, ...falses], rng);
+
+  // Задание 3: 4 элемента с индивидуальными входами
+  const t3Ops = shuffled(["AND", "OR", "NOT", "XOR"], rng);
+  const t3List = t3Ops.map(op => {
+    let a = Math.floor(rng() * 2);
+    let b = Math.floor(rng() * 2);
+    if (op === "AND" && a === 1 && b === 1 && rng() < 0.5) b = 0;
+    if (op === "OR" && a === 0 && b === 0 && rng() < 0.5) a = 1;
+    if (op === "XOR" && rng() < 0.5) { a = 1; b = 1; }
+    const corr = op === "NOT" ? OPS_INFO.NOT.fn(a) : OPS_INFO[op].fn(a, b);
+    return { op, a, b, corr };
+  });
+
+  // Задание 4: выражение для таблицы истинности
+  const t4 = pick(T4_BANK, rng);
+
+  // Задание 5: таблица истинности 4 строки (выбираем выражение с 2 или 3 единицами)
+  const t5Cands = [
+    { fn: (a,b) => a ^ b },
+    { fn: (a,b) => (a | (1 - b)) & ((1 - a) | b) },
+    { fn: (a,b) => a & (1 - b) },
+    { fn: (a,b) => (1 - a) | b },
+    { fn: (a,b) => a | b }
+  ];
+  const t5Pick = pick(t5Cands, rng);
+  const t5Rows = [[0,0],[0,1],[1,0],[1,1]].map(([a,b]) => ({ a, b, f: t5Pick.fn(a,b) }));
+
+  // Задание 6: схема из 3 элементов и 2 набора входов
+  const t6 = pick(T6_BANK, rng);
+  const allTriples = [[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]];
+  const sets = shuffled(allTriples, rng).slice(0, 2).map(([a, b, c]) => {
+    const x = OPS_INFO[t6.g1].fn(a, b);
+    const y = OPS_INFO[t6.g2].fn(c);
+    const f = OPS_INFO[t6.g3].fn(x, y);
+    return { a, b, c, x, y, f };
+  });
+
+  return { variantCode, opsOrder, gostOptions, t2List, t3List, t4, t5Rows, t6, sets };
+}
+
+/* ===== ОТРИСОВКА ЗАДАНИЙ ===== */
+function renderExam() {
+  const T = STATE.tasks;
+  const letters = ["А", "Б", "В", "Г"];
+  let h = "";
+
+  // Задание 1
+  h += `<div class="card">
+    <h2><span class="pts">1 балл</span>Задание 1. Соотнесите логическую операцию и её обозначение по ГОСТ 2.743-91</h2>`;
+  T.opsOrder.forEach((op, idx) => {
+    h += `<div class="match-row">
+      <div class="match-q">${idx + 1}. ${OPS_INFO[op].name}</div>
+      <select data-t1="${idx}">
+        <option value="">— выберите обозначение —</option>
+        ${T.gostOptions.map((opt, oi) => `<option value="${opt.code}">${letters[oi]}. ${opt.label}</option>`).join("")}
+      </select>
+    </div>`;
+  });
+  h += `</div>`;
+
+  // Задание 2
+  h += `<div class="card">
+    <h2><span class="pts">2 балла</span>Задание 2. Укажите, верны ли утверждения («Да» или «Нет»)</h2>`;
+  T.t2List.forEach((item, idx) => {
+    h += `<div class="tf-row">
+      <div style="flex:1;min-width:260px"><b>2.${idx + 1}.</b> ${item.text}</div>
+      <div class="tf-btns" data-t2="${idx}">
+        <button type="button" data-val="1">Да</button>
+        <button type="button" data-val="0">Нет</button>
+      </div>
+    </div>`;
+  });
+  h += `</div>`;
+
+  // Задание 3
+  h += `<div class="card">
+    <h2><span class="pts">2 балла</span>Задание 3. Определите сигнал на выходе каждого логического элемента</h2>
+    <p class="note">Нажмите на кнопку <b>0</b> или <b>1</b> под каждой схемой.</p>
+    <div class="g3-grid">`;
+  T.t3List.forEach((item, idx) => {
+    h += `<div class="g3-card" data-t3="${idx}">
+      <div><b>3.${idx + 1}.</b> Элемент «${OPS_INFO[item.op].sym}»</div>
+      ${drawGateMiniSVG(item.op, item.a, item.b)}
+      <div style="margin-top:6px">Выход <b>F</b> =
+        <button type="button" class="bit-btn" data-val="0">0</button>
+        <button type="button" class="bit-btn" data-val="1">1</button>
+      </div>
+    </div>`;
+  });
+  h += `</div></div>`;
+
+  // Задание 4
+  h += `<div class="card">
+    <h2><span class="pts">4 балла</span>Задание 4. Постройте таблицу истинности для выражения: <span style="color:#111">F = ${T.t4.expr}</span></h2>
+    <p class="note">Нажимайте на ячейки таблицы, чтобы переключать значение (пусто → 0 → 1).</p>
+    <table class="tt">
+      <tr><th>A</th><th>B</th><th>${T.t4.col1Name}</th><th>${T.t4.col2Name}</th><th>F = ${T.t4.expr}</th></tr>
+      ${[[0,0],[0,1],[1,0],[1,1]].map(([a,b], r) => `
+        <tr>
+          <td>${a}</td><td>${b}</td>
+          <td><button type="button" class="tt-cell empty" data-t4r="${r}" data-t4c="0">?</button></td>
+          <td><button type="button" class="tt-cell empty" data-t4r="${r}" data-t4c="1">?</button></td>
+          <td><button type="button" class="tt-cell empty" data-t4r="${r}" data-t4c="2">?</button></td>
+        </tr>
+      `).join("")}
+    </table>
+  </div>`;
+
+  // Задание 5
+  h += `<div class="card">
+    <h2><span class="pts">2 балла</span>Задание 5. Отметьте все наборы (A; B), при которых значение функции F = 1</h2>
+    <table class="tt">
+      <tr><th>A</th><th>B</th><th>F</th></tr>
+      ${T.t5Rows.map(row => `<tr><td>${row.a}</td><td>${row.b}</td><td><b>${row.f}</b></td></tr>`).join("")}
+    </table>
+    <div class="pairs-grid" id="t5Pairs">
+      ${[[0,0],[0,1],[1,0],[1,1]].map(([a,b]) => `
+        <button type="button" class="pair-btn" data-pair="${a}${b}">(${a}; ${b})</button>
+      `).join("")}
+    </div>
+  </div>`;
+
+  // Задание 6
+  h += `<div class="card">
+    <h2><span class="pts">4 балла</span>Задание 6. Анализ схемы из логических элементов</h2>
+    <p>${T.t6.desc1}<br>${T.t6.desc2}<br>${T.t6.desc3}</p>
+    <div class="scheme-box">
+      ${drawScheme6SVG(T.t6)}
+      ${T.sets.map((st, si) => `
+        <div class="set-row">
+          <span><b>Набор ${si + 1}:</b> A = <b>${st.a}</b>, B = <b>${st.b}</b>, C = <b>${st.c}</b> →</span>
+          <span>X = <button type="button" class="tt-cell empty" data-t6s="${si}" data-t6k="0">?</button></span>
+          <span>Y = <button type="button" class="tt-cell empty" data-t6s="${si}" data-t6k="1">?</button></span>
+          <span>F = <button type="button" class="tt-cell empty" data-t6s="${si}" data-t6k="2">?</button></span>
+        </div>
+      `).join("")}
+      <div class="expr-row">
+        <label for="t6Expr" style="margin:0">Логическое выражение для F через A, B, C:</label>
+        <input type="text" id="t6Expr" placeholder="Например: (A ∧ B) ∨ ¬C" autocomplete="off">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="sym-ins" data-sym="∧">∧</button>
+          <button type="button" class="sym-ins" data-sym="∨">∨</button>
+          <button type="button" class="sym-ins" data-sym="¬">¬</button>
+          <button type="button" class="sym-ins" data-sym="⊕">⊕</button>
+          <button type="button" class="sym-ins" data-sym="(">(</button>
+          <button type="button" class="sym-ins" data-sym=")">)</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  $("tasksContainer").innerHTML = h;
+  bindExamEvents();
+}
+
+function cycleCell(btn, currentVal) {
+  const next = currentVal === null ? 0 : (currentVal === 0 ? 1 : null);
+  btn.classList.remove("empty", "v0", "v1");
+  if (next === null) { btn.classList.add("empty"); btn.textContent = "?"; }
+  else if (next === 0) { btn.classList.add("v0"); btn.textContent = "0"; }
+  else { btn.classList.add("v1"); btn.textContent = "1"; }
+  return next;
+}
+
+function bindExamEvents() {
+  document.querySelectorAll("[data-t1]").forEach(sel => {
+    sel.onchange = () => { STATE.answers.t1[+sel.dataset.t1] = sel.value; };
+  });
+
+  document.querySelectorAll("[data-t2]").forEach(box => {
+    const idx = +box.dataset.t2;
+    box.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        STATE.answers.t2[idx] = +btn.dataset.val;
+        box.querySelectorAll("button").forEach(b => b.classList.toggle("sel", b === btn));
+      };
+    });
+  });
+
+  document.querySelectorAll("[data-t3]").forEach(card => {
+    const idx = +card.dataset.t3;
+    card.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        const v = +btn.dataset.val;
+        STATE.answers.t3[idx] = v;
+        card.querySelectorAll("button").forEach(b => {
+          b.classList.remove("v0", "v1");
+          if (b === btn) b.classList.add(v === 0 ? "v0" : "v1");
+        });
+      };
+    });
+  });
+
+  document.querySelectorAll("[data-t4r]").forEach(btn => {
+    btn.onclick = () => {
+      const r = +btn.dataset.t4r, c = +btn.dataset.t4c;
+      STATE.answers.t4[r][c] = cycleCell(btn, STATE.answers.t4[r][c]);
+    };
+  });
+
+  document.querySelectorAll("#t5Pairs .pair-btn").forEach(btn => {
+    btn.onclick = () => {
+      const p = btn.dataset.pair;
+      const idx = STATE.answers.t5.indexOf(p);
+      if (idx >= 0) STATE.answers.t5.splice(idx, 1);
+      else STATE.answers.t5.push(p);
+      btn.classList.toggle("sel", idx < 0);
+    };
+  });
+
+  document.querySelectorAll("[data-t6s]").forEach(btn => {
+    btn.onclick = () => {
+      const s = +btn.dataset.t6s, k = +btn.dataset.t6k;
+      const arr = s === 0 ? STATE.answers.t6.s1 : STATE.answers.t6.s2;
+      arr[k] = cycleCell(btn, arr[k]);
+    };
+  });
+
+  $("t6Expr").oninput = () => { STATE.answers.t6.expr = $("t6Expr").value; };
+  document.querySelectorAll(".sym-ins").forEach(btn => {
+    btn.onclick = () => {
+      const inp = $("t6Expr");
+      inp.value += btn.dataset.sym;
+      STATE.answers.t6.expr = inp.value;
+      inp.focus();
+    };
+  });
+}
+
+/* ===== ОЦЕНИВАНИЕ (максимум 15 баллов) ===== */
+function normExpr(s) {
+  return String(s || "")
+    .toUpperCase()
+    .replace(/Ё/g, "Е")
+    .replace(/\s+/g, "")
+    .replace(/\*|&&|&|AND/g, "∧")
+    .replace(/\+|\|\||OR/g, "∨")
+    .replace(/!|~|NOT/g, "¬")
+    .replace(/\^|XOR/g, "⊕")
+    .replace(/ИЛИ/g, "∨")
+    .replace(/И/g, "∧")
+    .replace(/НЕ/g, "¬");
+}
+
+function evalExprABC(exprStr, A, B, C) {
+  const e = normExpr(exprStr);
+  if (!e || !e.includes("A") || !e.includes("B") || !e.includes("C")) return null;
+  let pos = 0;
+  function parseOr() {
+    let v = parseXor();
+    if (v === null) return null;
+    while (pos < e.length && e[pos] === "∨") {
+      pos++;
+      const r = parseXor();
+      if (r === null) return null;
+      v = v | r;
+    }
+    return v;
+  }
+  function parseXor() {
+    let v = parseAnd();
+    if (v === null) return null;
+    while (pos < e.length && e[pos] === "⊕") {
+      pos++;
+      const r = parseAnd();
+      if (r === null) return null;
+      v = v ^ r;
+    }
+    return v;
+  }
+  function parseAnd() {
+    let v = parseNot();
+    if (v === null) return null;
+    while (pos < e.length && e[pos] === "∧") {
+      pos++;
+      const r = parseNot();
+      if (r === null) return null;
+      v = v & r;
+    }
+    return v;
+  }
+  function parseNot() {
+    if (pos >= e.length) return null;
+    if (e[pos] === "¬") {
+      pos++;
+      const r = parseNot();
+      return r === null ? null : (1 - r);
+    }
+    if (e[pos] === "(") {
+      pos++;
+      const v = parseOr();
+      if (v === null || e[pos] !== ")") return null;
+      pos++;
+      return v;
+    }
+    const ch = e[pos++];
+    if (ch === "A") return A;
+    if (ch === "B") return B;
+    if (ch === "C") return C;
+    return null;
+  }
+  const out = parseOr();
+  if (out === null || pos !== e.length) return null;
+  return out;
+}
+
+function checkT6Formula(userExpr, t6) {
+  const triples = [[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]];
+  for (const [a, b, c] of triples) {
+    const got = evalExprABC(userExpr, a, b, c);
+    if (got === null) return false;
+    const x = OPS_INFO[t6.g1].fn(a, b);
+    const y = OPS_INFO[t6.g2].fn(c);
+    const expected = OPS_INFO[t6.g3].fn(x, y);
+    if (got !== expected) return false;
+  }
+  return true;
+}
+
+function gradeExam() {
+  const T = STATE.tasks, A = STATE.answers;
+
+  // Задание 1 (1 балл: 4 верно -> 1, 2-3 верно -> 0.5, иначе 0)
+  let c1 = 0;
+  T.opsOrder.forEach((op, i) => { if (A.t1[i] === op) c1++; });
+  const p1 = c1 === 4 ? 1 : (c1 >= 2 ? 0.5 : 0);
+
+  // Задание 2 (2 балла: 4 верно -> 2, 2-3 верно -> 1, иначе 0)
+  let c2 = 0;
+  T.t2List.forEach((item, i) => { if (A.t2[i] === item.ans) c2++; });
+  const p2 = c2 === 4 ? 2 : (c2 >= 2 ? 1 : 0);
+
+  // Задание 3 (2 балла: 4 верно -> 2, 2-3 верно -> 1, иначе 0)
+  let c3 = 0;
+  T.t3List.forEach((item, i) => { if (A.t3[i] === item.corr) c3++; });
+  const p3 = c3 === 4 ? 2 : (c3 >= 2 ? 1 : 0);
+
+  // Задание 4 (4 балла: по 1 баллу за каждую полностью верную строку)
+  let p4 = 0;
+  [[0,0],[0,1],[1,0],[1,1]].forEach(([a,b], r) => {
+    const corr = T.t4.evalRow(a, b);
+    const u = A.t4[r];
+    if (u[0] === corr[0] && u[1] === corr[1] && u[2] === corr[2]) p4 += 1;
+  });
+
+  // Задание 5 (2 балла: точное совпадение множества пар -> 2; подмножество из >=1 верной без лишних -> 1)
+  const corrPairs = T.t5Rows.filter(r => r.f === 1).map(r => `${r.a}${r.b}`).sort();
+  const userPairs = A.t5.slice().sort();
+  let p5 = 0;
+  if (JSON.stringify(corrPairs) === JSON.stringify(userPairs)) p5 = 2;
+  else if (userPairs.length > 0 && userPairs.every(x => corrPairs.includes(x))) p5 = 1;
+
+  // Задание 6 (4 балла: 1 балл за Набор 1, 1 балл за Набор 2, 2 балла за формулу)
+  let p6 = 0;
+  const st1 = T.sets[0], st2 = T.sets[1];
+  if (A.t6.s1[0] === st1.x && A.t6.s1[1] === st1.y && A.t6.s1[2] === st1.f) p6 += 1;
+  if (A.t6.s2[0] === st2.x && A.t6.s2[1] === st2.y && A.t6.s2[2] === st2.f) p6 += 1;
+  if (checkT6Formula(A.t6.expr, T.t6)) p6 += 2;
+
+  const total = p1 + p2 + p3 + p4 + p5 + p6;
+  const percent = Math.round((total / 15) * 100);
+  const grade10 = total === 0 ? 0 : Math.max(1, Math.min(10, Math.round((total / 15) * 10)));
+
+  return { p1, p2, p3, p4, p5, p6, total, max: 15, percent, grade10 };
+}
+
+/* ===== ПОЛНОЭКРАННЫЙ РЕЖИМ И ЗАЩИТА ОТ СПИСЫВАНИЯ ===== */
+async function enterFullScreen() {
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.msRequestFullscreen) el.msRequestFullscreen();
+    }
+  } catch (e) {}
+  setTimeout(() => {
+    if (document.fullscreenElement) STATE.fullscreenArmed = true;
+  }, 400);
+}
+
+function exitFullScreenSafe() {
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function registerViolation(reason) {
+  if (!STATE.student || STATE.submitted) return;
+  // Защита от двойного срабатывания blur + visibilitychange в одну долю секунды
+  const now = Date.now();
+  if (now - STATE.lastViolationTs < 900) return;
+  STATE.lastViolationTs = now;
+
+  STATE.tabSwitches++;
+  const tm = new Date().toLocaleTimeString("ru-RU");
+  STATE.switchLog.push(`${tm} (${reason})`);
+  $("bGuard").textContent = `Нарушений: ${STATE.tabSwitches} / ${MAX_VIOLATIONS}`;
+  if (STATE.tabSwitches >= 1) $("bGuard").classList.add("danger");
+
+  if (STATE.tabSwitches >= MAX_VIOLATIONS) {
+    $("warnModal").classList.add("hidden");
+    submitExam(true, `Работа закрыта автоматически: совершено ${STATE.tabSwitches} нарушения (${reason})`);
+    return;
+  }
+
+  $("warnText").textContent = `Зафиксировано нарушение (${reason}) в ${tm}.`;
+  $("warnModal").classList.remove("hidden");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) registerViolation("переключение вкладки / сворачивание");
+});
+window.addEventListener("blur", () => {
+  registerViolation("переход в другое окно");
+});
+document.addEventListener("fullscreenchange", () => {
+  if (STATE.student && !STATE.submitted && STATE.fullscreenArmed && !document.fullscreenElement) {
+    registerViolation("выход из полноэкранного режима");
+  }
+});
+document.addEventListener("contextmenu", e => {
+  if (STATE.student && !STATE.submitted) e.preventDefault();
+});
+document.addEventListener("copy", e => {
+  if (STATE.student && !STATE.submitted) e.preventDefault();
+});
+$("btnCloseWarn").onclick = async () => {
+  $("warnModal").classList.add("hidden");
+  await enterFullScreen();
+};
+
+/* ===== ТАЙМЕР ===== */
+function startTimer() {
+  STATE.startTime = Date.now();
+  STATE.timerId = setInterval(() => {
+    if (STATE.submitted) return;
+    STATE.secondsLeft--;
+    const m = Math.max(0, Math.floor(STATE.secondsLeft / 60));
+    const s = Math.max(0, STATE.secondsLeft % 60);
+    $("bTimer").textContent = `⏱ ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    if (STATE.secondsLeft <= 180) $("bTimer").classList.add("warn");
+    if (STATE.secondsLeft <= 0) {
+      clearInterval(STATE.timerId);
+      submitExam(true, "Время выполнения (25 минут) истекло");
+    }
+  }, 1000);
+}
+
+/* ===== ОТПРАВКА НА GOOGLE ДИСК ===== */
+const POSTH = { "Content-Type": "text/plain;charset=utf-8" };
+
+async function sendToDrive(payload) {
+  if (!GOOGLE_DRIVE_URL || !/^https:\/\//.test(GOOGLE_DRIVE_URL)) {
+    return { ok: false, reason: "no_url" };
+  }
+  const body = JSON.stringify(payload);
+  try {
+    const r = await fetch(GOOGLE_DRIVE_URL, { method: "POST", headers: POSTH, body });
+    const j = await r.json();
+    return { ok: !!(j && j.ok) };
+  } catch (e) {
+    try {
+      await fetch(GOOGLE_DRIVE_URL, { method: "POST", mode: "no-cors", headers: POSTH, body });
+      return { ok: true };
+    } catch (e2) {
+      return { ok: false, reason: "net" };
+    }
+  }
+}
+
+async function submitExam(forced = false, forceReason = "") {
+  if (STATE.submitted) return;
+  if (!forced) {
+    const unansT2 = STATE.answers.t2.some(v => v === null);
+    const unansT3 = STATE.answers.t3.some(v => v === null);
+    if (unansT2 || unansT3) {
+      $("examErr").textContent = "Ответьте на все пункты в Заданиях 2 и 3 перед отправкой.";
+      $("examErr").classList.remove("hidden");
+      return;
+    }
+  }
+  $("examErr").classList.add("hidden");
+  STATE.submitted = true;
+  clearInterval(STATE.timerId);
+  exitFullScreenSafe();
+
+  const res = gradeExam();
+  const spentSec = Math.max(1, Math.round((Date.now() - STATE.startTime) / 1000));
+  const spentStr = `${Math.floor(spentSec / 60)} мин ${String(spentSec % 60).padStart(2, "0")} с`;
+  const sent = new Date().toLocaleString("ru-RU");
+  const { fio, cls, key } = STATE.student;
+  const file = driveFileName(fio, cls);
+
+  const payload = {
+    app: "sor_logic_9",
+    ver: 2,
+    key,
+    file,
+    fio,
+    cls,
+    variant: STATE.variantCode,
+    sent,
+    autoByTime: !!forced,
+    closeReason: forceReason || "Завершено учеником",
+    spentTime: spentStr,
+    tabSwitches: STATE.tabSwitches,
+    switchLog: STATE.switchLog,
+    scores: {
+      t1: res.p1,
+      t2: res.p2,
+      t3: res.p3,
+      t4: res.p4,
+      t5: res.p5,
+      t6: res.p6,
+      total: res.total,
+      max: res.max,
+      percent: res.percent,
+      grade10: res.grade10
+    },
+    answers: STATE.answers
+  };
+
+  try {
+    localStorage.setItem("sor_logic_9_done|" + key, JSON.stringify(payload));
+  } catch (e) {}
+
+  $("secExam").classList.add("hidden");
+  $("secResult").classList.remove("hidden");
+  const closedBanner = forceReason
+    ? `<div class="status danger">⛔ ${forceReason}</div>`
+    : "";
+
+  $("secResult").innerHTML = `
+    <h2>СОР завершён · ${fio} (${cls})</h2>
+    ${closedBanner}
+    <p>Вариант: <b>${STATE.variantCode}</b> · Затрачено времени: <b>${spentStr}</b> · Зафиксировано нарушений: <b>${STATE.tabSwitches} из ${MAX_VIOLATIONS}</b></p>
+    <table class="res-table">
+      <tr><th>Задание</th><th>Набранный балл</th><th>Максимум</th></tr>
+      <tr><td>Задание 1. Соответствие операций и ГОСТ</td><td><b>${res.p1}</b></td><td>1</td></tr>
+      <tr><td>Задание 2. Верные и неверные утверждения</td><td><b>${res.p2}</b></td><td>2</td></tr>
+      <tr><td>Задание 3. Сигнал на выходе элементов</td><td><b>${res.p3}</b></td><td>2</td></tr>
+      <tr><td>Задание 4. Таблица истинности (${STATE.tasks.t4.expr})</td><td><b>${res.p4}</b></td><td>4</td></tr>
+      <tr><td>Задание 5. Наборы со значением F = 1</td><td><b>${res.p5}</b></td><td>2</td></tr>
+      <tr><td>Задание 6. Схема из 3 элементов и формула</td><td><b>${res.p6}</b></td><td>4</td></tr>
+      <tr style="background:#eef4ff"><td><b>ИТОГО</b></td><td><b>${res.total}</b></td><td><b>15 (${res.percent}%, оценка: ${res.grade10} из 10 баллов)</b></td></tr>
+    </table>
+    <div id="driveStatus" class="status wait">Отправка результата на Google Диск учителя…</div>
+    <div style="margin-top:14px">
+      <button type="button" id="btnRetrySend" class="hidden">Повторить отправку</button>
+      <button type="button" id="btnSaveTxt">Скачать квитанцию (.txt)</button>
+    </div>
+  `;
+
+  $("btnSaveTxt").onclick = () => downloadReceipt(payload);
+  $("btnRetrySend").onclick = async () => {
+    $("driveStatus").className = "status wait";
+    $("driveStatus").textContent = "Повторная отправка…";
+    const r = await sendToDrive(payload);
+    updateSendBanner(r);
+  };
+
+  const sendRes = await sendToDrive(payload);
+  updateSendBanner(sendRes);
+}
+
+function updateSendBanner(r) {
+  const st = $("driveStatus");
+  const rb = $("btnRetrySend");
+  if (r.ok) {
+    st.className = "status ok";
+    st.textContent = "✓ Результат успешно сохранён на Google Диск учителя и записан в сводную таблицу.";
+    rb.classList.add("hidden");
+  } else {
+    st.className = "status bad";
+    st.textContent = "Не удалось отправить результат по сети. Скачайте квитанцию (.txt) и покажите учителю или нажмите «Повторить отправку».";
+    rb.classList.remove("hidden");
+  }
+}
+
+function downloadReceipt(p) {
+  const lines = [
+    "СОР · Логические операции, таблицы истинности и логические элементы ПК (9 класс)",
+    `Ученик: ${p.fio}, класс ${p.cls}`,
+    `Вариант: ${p.variant}`,
+    `Дата и время: ${p.sent}`,
+    `Статус завершения: ${p.closeReason}`,
+    `Время выполнения: ${p.spentTime}`,
+    `Нарушений фокуса: ${p.tabSwitches} из ${MAX_VIOLATIONS}`,
+    `Баллы по заданиям: З1=${p.scores.t1}/1, З2=${p.scores.t2}/2, З3=${p.scores.t3}/2, З4=${p.scores.t4}/4, З5=${p.scores.t5}/2, З6=${p.scores.t6}/4`,
+    `Итого: ${p.scores.total} из ${p.scores.max} (${p.scores.percent}%, оценка: ${p.scores.grade10} из 10 баллов)`
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `СОР_Логика_${p.cls}_${p.fio.replace(/\s+/g, "_")}.txt`;
+  a.click();
+}
+
+/* ===== СТАРТ РАБОТЫ ===== */
+CLASS_LIST.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c; opt.textContent = c;
+  $("inClass").appendChild(opt);
+});
+$("inClass").selectedIndex = -1;
+
+$("btnStart").onclick = async () => {
+  const s = $("inSurname").value.trim();
+  const n = $("inName").value.trim();
+  const cls = $("inClass").value;
+  if (!s || !n || !cls) {
+    $("loginErr").textContent = "Введите фамилию, имя и выберите класс.";
+    $("loginErr").classList.remove("hidden");
+    return;
+  }
+  const fio = `${s} ${n}`;
+  const key = studentKey(fio, cls);
+
+  let prev = null;
+  try { prev = JSON.parse(localStorage.getItem("sor_logic_9_done|" + key) || "null"); } catch (e) {}
+  if (prev) {
+    const prevG10 = prev.scores.grade10 !== undefined ? `, оценка: <b>${prev.scores.grade10} из 10</b>` : "";
+    $("loginErr").innerHTML = `Ученик <b>${fio} (${cls})</b> уже завершил этот СОР (${prev.sent}, результат: <b>${prev.scores.total} из 15</b>${prevG10}). Повторное прохождение заблокировано.`;
+    $("loginErr").classList.remove("hidden");
+    return;
+  }
+
+  await enterFullScreen();
+
+  STATE.student = { fio, cls, key };
+  STATE.tasks = buildVariant(fio, cls);
+  STATE.variantCode = STATE.tasks.variantCode;
+
+  $("bStudent").textContent = `${fio} (${cls})`;
+  $("bVar").textContent = `Вариант ${STATE.variantCode}`;
+  $("bStudent").classList.remove("hidden");
+  $("bVar").classList.remove("hidden");
+  $("bTimer").classList.remove("hidden");
+  $("bGuard").classList.remove("hidden");
+
+  $("secLogin").classList.add("hidden");
+  $("secExam").classList.remove("hidden");
+  renderExam();
+  startTimer();
+};
+
+$("btnSubmit").onclick = () => submitExam(false);
+</script>
+</body>
+</html>
